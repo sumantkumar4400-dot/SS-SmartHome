@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>SS SmartHome</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#070b14;--panel:#101a2b;--panel2:#142238;--cyan:#22d3ee;--muted:#94a3b8;--white:#f8fafc;--line:#23344d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#070b14 65%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 18px;background:#0b1220;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:#123247;color:var(--cyan);display:grid;place-items:center;font-size:24px}
+h1{font-size:21px;margin:0}header p{color:var(--muted);margin:5px 0 0;font-size:13px}
+main{max-width:760px;margin:auto;padding:18px 16px 90px}.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin:4px 0 22px}.dot{width:9px;height:9px;border-radius:50%;background:#f59e0b}
+h2{font-size:17px;margin:22px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}
+.relay-top{display:flex;justify-content:space-between;align-items:center}.glyph{font-size:22px;color:var(--cyan)}.state{font-size:11px;color:var(--muted);letter-spacing:.08em}
+button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;background:#18354a;color:var(--cyan);cursor:pointer}
+button:active{transform:scale(.98)}.toggle{width:100%;margin-top:14px;background:#243149;color:#dbeafe}.toggle.on{background:#0e5965;color:#e6fcff}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}input[type=text],input[type=number]{width:100%;background:#080f1c;border:1px solid var(--line);border-radius:11px;padding:12px;color:white;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--cyan)}.wide{grid-column:1/-1}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.value{color:var(--cyan);font-weight:700}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 6px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+.tabs a{color:var(--muted);text-decoration:none;font-size:12px;text-align:center}.tabs span{display:block;font-size:19px;margin-bottom:3px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#18354a;padding:10px 14px;border-radius:12px;display:none;font-size:13px;max-width:90%;text-align:center}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⌂</div><div><h1>SS SmartHome</h1><p>My Home · Control your home, anywhere</p></div></div></header>
+<main>
+<div class="status"><i class="dot" id="dot"></i><span id="statusText">ESP32 Not Connected · Demo UI</span></div>
+<h2>Device Control</h2>
+<div class="grid" id="relays"></div>
+<h2>Fan Control</h2>
+<section class="card">
+ <div class="row"><strong>Fan Speed</strong><span class="value" id="fanValue">0%</span></div>
+ <label for="fan">Speed</label><input id="fan" type="range" min="0" max="100" value="0">
+</section>
+<h2>Timer</h2>
+<section class="card">
+ <div class="row"><strong>Relay Timer</strong><span class="value" id="timerValue">10 min</span></div>
+ <label for="timer">Duration (minutes)</label><input id="timer" type="range" min="1" max="120" value="10">
+ <p class="note">Timer control अभी केवल UI में है; ESP32 API जोड़ने के बाद हार्डवेयर पर लागू होगा।</p>
+</section>
+<h2>Automatic Light</h2>
+<section class="card"><div class="row"><strong>LDR Auto Light</strong><button id="autoBtn" class="toggle">OFF</button></div><p class="note">यह स्विच अभी डेमो स्थिति बदलता है।</p></section>
+<h2>Audio</h2>
+<div class="grid">
+ <section class="card"><div class="glyph">♫</div><strong>Bluetooth Audio</strong><p class="note">Bluetooth audio receiver को बाद में ESP32 + DAC से जोड़ेंगे।</p><button class="toggle" disabled>Coming soon</button></section>
+ <section class="card"><div class="glyph">◎</div><strong>Internet Audio</strong><p class="note">फोन से घर के amplifier तक audio streaming अगला चरण है।</p><button class="toggle" disabled>Coming soon</button></section>
+</div>
+<h2>Device Settings</h2>
+<section class="card">
+ <label for="ip">ESP32 IP Address</label><input id="ip" type="text" value="10.244.192.205" placeholder="उदाहरण: 192.168.1.50">
+ <p class="note">IP सेव किया जा सकता है। अभी आपके ESP32 firmware में HTTP API नहीं है, इसलिए बटन hardware को command नहीं भेजते। बाद में firmware और सुरक्षित local-network connection जोड़ेंगे।</p>
+ <button id="saveIp">Save IP</button>
+</section>
+</main>
+<nav class="tabs"><a href="#"><span>⌂</span>Home</a><a href="#relays"><span>▦</span>Devices</a><a href="#audio"><span>♫</span>Audio</a><a href="#settings"><span>⚙</span>Settings</a></nav>
+<div id="toast"></div>
+<script>
+const relayWrap=document.getElementById('relays');
+for(let i=1;i<=5;i++){const card=document.createElement('section');card.className='card';card.innerHTML=`<div class="relay-top"><span class="glyph">⚡</span><span class="state" id="state${i}">OFF</span></div><strong>Relay ${i}</strong><button class="toggle" id="relay${i}">OFF</button>`;relayWrap.appendChild(card);
+ document.getElementById('relay'+i).addEventListener('click',()=>{const b=document.getElementById('relay'+i),on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'ON':'OFF';document.getElementById('state'+i).textContent=on?'ON':'OFF';toast('डेमो: Relay '+i+' '+(on?'ON':'OFF')+' (ESP32 अभी जुड़ा नहीं है)')});}
+const fan=document.getElementById('fan');fan.addEventListener('input',()=>document.getElementById('fanValue').textContent=fan.value+'%');
+const timer=document.getElementById('timer');timer.addEventListener('input',()=>document.getElementById('timerValue').textContent=timer.value+' min');
+document.getElementById('autoBtn').addEventListener('click',e=>{const b=e.currentTarget,on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'ON':'OFF';toast('डेमो: Auto Light '+(on?'ON':'OFF'))});
+const ip=document.getElementById('ip');ip.value=localStorage.getItem('ss_ip')||ip.value;
+document.getElementById('saveIp').onclick=()=>{localStorage.setItem('ss_ip',ip.value.trim());toast('ESP32 IP सेव हो गया')};
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
